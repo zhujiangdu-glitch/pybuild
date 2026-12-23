@@ -1,0 +1,28 @@
+services:
+  backend:
+    build: ./backend
+    container_name: pybuild-backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: sqlite:////app/data/pybuild.db
+      PYBUILD_WORK_DIR: /app/data/work
+      PYBUILD_DRY_RUN: ${PYBUILD_DRY_RUN:-true}
+    volumes:
+      - pybuild-data:/app/data
+      # 真实构建模式（PYBUILD_DRY_RUN=false）需要访问宿主机 Docker
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: pybuild-frontend
+    ports:
+      - "${PYBUILD_PORT:-8080}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pybuild-data:
